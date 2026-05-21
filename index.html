@@ -1,0 +1,137 @@
+<html>
+    <head>
+        <style>
+            :root {
+                --highlight-color: oklch(62.351% 0.15097 281.105);
+                --yellow: #ffb000;
+                --orange: #fe6100;
+                --magenta: #dc267f;
+                --purple: #785ef0;
+                --blue: #648fff;
+            }
+
+            *, *::before *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                margin: 0;
+                font-size: 20px;
+                font-family: "Noto Sans", sans-serif;
+                background-color: oklch(20% 0.0021 286.039);
+                color: white;
+            }
+            .glossing {
+                display: flex;
+                flex-direction: column;
+                background-color: oklch(20% 0.0021 286.039);
+                border-radius: 0.25rem;
+                border: 1px solid oklch(40% 0.0021 286.039);
+            }
+            .glossing p {
+                padding: 0.5rem;
+                margin: 0;
+            }
+            .glossing p + p {
+                border-top: 1px solid oklch(40% 0.0021 286.039);
+            }
+            ::highlight(gloss-highlight) {
+                color: var(--highlight-color);
+                text-decoration: underline;
+                text-decoration-color: color(from currentColor srgb r g b / 0.5);
+                text-underline-offset: 0.2em;
+            }
+
+            abbr {
+                text-transform: lowercase;
+                font-variant: small-caps;
+
+                &[title]{
+                    text-decoration: none;
+                }
+            }
+
+            .glossing p span:hover,
+            .glossing p abbr:hover {
+                color: var(--highlight-color);
+                cursor: pointer;
+                text-decoration: underline;
+                text-decoration-color: color(from currentColor srgb r g b / 0.5);
+                text-underline-offset: 0.2em;
+            }
+            main {
+                max-width: 80ch;
+                margin: 1rem auto;
+            }
+        </style>
+        <script>
+            function setHighlight(highlightColor, highlightsAreas) {
+                document.body.style.setProperty("--highlight-color", highlightColor);
+                var ranges = [];
+                highlightsAreas.forEach(area => {
+                let element = document.getElementById(area.id);
+                let treeWalker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+                let allTextNodes = [];
+                let currentNode = treeWalker.nextNode();
+                while (currentNode) {
+                    allTextNodes.push(currentNode);
+                    currentNode = treeWalker.nextNode();
+                }
+                let evenIndex = area.indices.length % 2 == 0 ? area.indices.length : area.indices.length -1;
+                var range;
+                var startIndex;
+                var endIndex;
+                var currentMaxIndex;
+                var indexOffset;
+                var node;
+                for (i = 0; i < evenIndex; i+=2) {
+                    startIndex = Math.min(area.indices[i], area.indices[i+1]);
+                    endIndex = Math.max(area.indices[i], area.indices[i+1]);
+                    indexOffset = 0;
+                    currentMaxIndex = 0;
+                    for (j = 0; j < allTextNodes.length; j++){
+                        if (endIndex <= indexOffset) {
+                            break;
+                        }
+                        node = allTextNodes[j];
+                        currentMaxIndex += node.length;
+                        //console.log(node, startIndex, endIndex, currentMaxIndex, indexOffset);
+                        range = new Range();
+                        if (currentMaxIndex <= startIndex) {
+                            indexOffset = currentMaxIndex;
+                            continue;
+                        } else {
+                            range.setStart(node, startIndex - indexOffset);
+                        }
+                        if (currentMaxIndex < endIndex) {
+                            range.setEnd(node, currentMaxIndex - indexOffset);
+                            startIndex = currentMaxIndex;
+                        } else {
+                            range.setEnd(node, endIndex - indexOffset);
+                        }
+                        ranges.push(range);
+                        indexOffset = currentMaxIndex;
+                    }
+                }
+                });
+
+                const highlight = new Highlight(...ranges);
+                CSS.highlights.set("gloss-highlight", highlight);
+            }
+            function removeHighlights() {
+                CSS.highlights.clear();
+            }
+        </script>
+    </head>
+<body>
+<main>
+<h1>Here is a nice interactive gloss</h1>
+<div class="glossing">
+<p id="english"><span onmouseenter="setHighlight('#ffb000', [{id:'ipa',indices:[0,6]},{id:'gloss',indices:[0,8]}]);" onmouseleave="removeHighlights();">My</span> <span onmouseenter="setHighlight('#ffb000', [{id:'ipa',indices:[7,16]},{id:'gloss',indices:[9,20]}]);" onmouseleave="removeHighlights();">brother</span> <span onmouseenter="setHighlight('#785ef0', [{id:'ipa',indices:[51,56]},{id:'gloss',indices:[47,53]}]);" onmouseleave="removeHighlights();">was</span> <span onmouseenter="setHighlight('#648fff', [{id:'ipa',indices:[45,51, 57, 61]},{id:'gloss',indices:[43,46, 54, 58]}]);" onmouseleave="removeHighlights();">running</span> <span onmouseenter="setHighlight('#fe6100', [{id:'ipa',indices:[26,33, 34, 39]},{id:'gloss',indices:[26,29, 30, 36]}]);" onmouseleave="removeHighlights();">into</span> the <span onmouseenter="setHighlight('#ffb000', [{id:'ipa',indices:[17,25]},{id:'gloss',indices:[21,25]}]);" onmouseleave="removeHighlights();">cave</span></p>
+<p id="ipa"><span onmouseenter="setHighlight('#ffb000', [{id:'english',indices:[0,2]},{id:'gloss',indices:[0,4]}]);" onmouseleave="removeHighlights();">aw</span>-<span onmouseenter="setHighlight('#fe6100', [{id:'english',indices:[0,2]},{id:'gloss',indices:[4,8]}]);" onmouseleave="removeHighlights();">nʷə</span> <span onmouseenter="setHighlight('#ffb000', [{id:'english',indices:[3,10]},{id:'gloss',indices:[9,16]}]);" onmouseleave="removeHighlights();">mətʷa</span>-<span onmouseenter="setHighlight('#fe6100', [{id:'gloss',indices:[17,20]}]);" onmouseleave="removeHighlights();">asʲ</span> <span onmouseenter="setHighlight('#ffb000', [{id:'english',indices:[31,36]},{id:'gloss',indices:[21,25]}]);" onmouseleave="removeHighlights();">lʷətʲtʲə</span>-<span onmouseenter="setHighlight('#fe6100', [{id:'english',indices:[23,27]},{id:'gloss',indices:[26,29]}]);" onmouseleave="removeHighlights();">tʷajatʲ</span> <span onmouseenter="setHighlight('#785ef0', [{id:'english',indices:[23,27]},{id:'gloss',indices:[30,36]}]);" onmouseleave="removeHighlights();">kʲətʷ</span>-<span onmouseenter="setHighlight('#785ef0', [{id:'gloss',indices:[37,42]}]);" onmouseleave="removeHighlights();">ətʷə</span>-<span onmouseenter="setHighlight('#648fff', [{id:'english',indices:[15,18]},{id:'gloss',indices:[43,46]}]);" onmouseleave="removeHighlights();">sʷakʷ</span>-<span onmouseenter="setHighlight('#785ef0', [{id:'english',indices:[11,14]},{id:'gloss',indices:[47,53]}]);" onmouseleave="removeHighlights();">tʷamʲ</span>-<span onmouseenter="setHighlight('#785ef0', [{id:'english',indices:[19,22]},{id:'gloss',indices:[54,58]}]);" onmouseleave="removeHighlights();">lʲə</span></p>
+<p id="gloss"><abbr title="1st person singular" onmouseenter="setHighlight('#ffb000', [{id:'english',indices:[0,2]},{id:'ipa',indices:[0,2]}]);" onmouseleave="removeHighlights();">1.SG</abbr>-<abbr title="Genitive" onmouseenter="setHighlight('#fe6100', [{id:'english',indices:[0,2]},{id:'ipa',indices:[3,6]}]);" onmouseleave="removeHighlights();">GEN</abbr> <span onmouseenter="setHighlight('#ffb000', [{id:'english',indices:[3,10]},{id:'ipa',indices:[7,12]}]);" onmouseleave="removeHighlights();">brother</span>-<abbr title="Ergative" onmouseenter="setHighlight('#fe6100', [{id:'ipa',indices:[13,16]}]);" onmouseleave="removeHighlights();">ERG</abbr> <span onmouseenter="setHighlight('#ffb000', [{id:'english',indices:[32,36]},{id:'ipa',indices:[17,25]}]);" onmouseleave="removeHighlights();">cave</span>-<abbr title="Allative" onmouseenter="setHighlight('#fe6100', [{id:'english',indices:[23,27]},{id:'ipa',indices:[25,33]}]);" onmouseleave="removeHighlights();">ALL</abbr> <span onmouseenter="setHighlight('#785ef0', [{id:'english',indices:[23,27]},{id:'ipa',indices:[34,39]}]);" onmouseleave="removeHighlights();">inside</span>-<abbr title="3rd person disharmonic" onmouseenter="setHighlight('#785ef0', [{id:'ipa',indices:[40,44]}]);" onmouseleave="removeHighlights();">3.DIS</abbr>-<span onmouseenter="setHighlight('#648fff', [{id:'english',indices:[15,18]},{id:'ipa',indices:[45,50]}]);" onmouseleave="removeHighlights();">run</span>-<abbr title="Distant past" onmouseenter="setHighlight('#785ef0', [{id:'english',indices:[11,14]},{id:'ipa',indices:[51,56]}]);" onmouseleave="removeHighlights();">D.PAST</abbr>-<abbr title="Continuous" onmouseenter="setHighlight('#785ef0', [{id:'english',indices:[19,22]},{id:'ipa',indices:[57,60]}]);" onmouseleave="removeHighlights();">CONT</abbr></p>
+</div>
+</main>
+</body>
+</html>
